@@ -12,13 +12,16 @@
 <body>
 <header id="topbar">
   <div class="logo" id="logo">لگطة</div>
-  <input id="search" type="search" placeholder="ابحث عن لگطة…">
+  <input id="search" type="search" placeholder="ابحث عن لگطة…" autocomplete="off">
+  <button id="notifBtn" title="الإشعارات">🔔 <span id="notifCount" class="hidden">0</span></button>
   <button id="cartBtn">🛒 <span id="cartCount">0</span></button>
   <button id="themeBtn" title="فاتح/داكن">🌓</button>
   <button id="authBtn">دخول</button>
 </header>
+<div id="suggest" class="hidden"></div>
+<div id="notifPanel" class="hidden"></div>
 <nav id="roleNav">
-  <a href="#">المتجر</a><a href="#seller">لوحة البائع</a><a href="#courier">التوصيل</a><a href="#admin">داش بورد المالك</a>
+  <a href="#">المتجر</a><a href="#seller">لوحة البائع</a><a href="#courier">التوصيل</a><a href="#chat">المحادثات</a><a href="#admin">داش بورد المالك</a>
 </nav>
 <main id="app"></main>
 <div id="cartDrawer" class="hidden"></div>
@@ -26,6 +29,7 @@
   <a href="#" class="bn-item"><span class="bn-ico">🏠</span>المتجر</a>
   <a href="#" class="bn-item" onclick="toggleCart(true);return false"><span class="bn-ico">🛒</span>السلة<span id="cartCountM" class="bn-badge hidden">0</span></a>
   <a href="#" class="bn-item" onclick="location.hash='';setTimeout(()=>{const el=document.getElementById('myOrders');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},400);return false"><span class="bn-ico">📦</span>طلباتي</a>
+  <a href="#chat" class="bn-item"><span class="bn-ico">💬</span>محادثاتي</a>
   <a href="#auth" class="bn-item"><span class="bn-ico">👤</span>حسابي</a>
 </nav>
 <script src="app.js"></script>

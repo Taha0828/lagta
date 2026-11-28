@@ -24,3 +24,12 @@ Without `DATABASE_URL` the app stores data in `data.json` (zero setup). With `DA
 4. Build: `npm install` · Start: `node server.js` · Free plan works.
 
 Roles are strictly separated server-side: customers, sellers (own shop only, owner-approved before publishing), couriers (delivery board only), and the single owner.
+
+## النشر على Vercel / Deploy on Vercel
+
+The same code runs on Vercel: `api/index.js` re-exports the shared handler from `app.js`, and `vercel.json` routes all `/api/*` requests to it while `public/` is served statically. (`server.js` remains the standalone entry for local/Render use.)
+
+1. Push this repo to GitHub.
+2. Vercel → Add New → Project → import the repo (no build command or framework preset needed — leave defaults).
+3. Set env vars: `DATABASE_URL` (PostgreSQL, e.g. a Neon connection string — **required** on Vercel, since serverless has no writable persistent filesystem, so the `data.json` fallback is in-memory only there), `OWNER_PHONE`, `OWNER_PASSWORD`.
+4. Deploy. Storefront at `/`, owner dashboard at `/#admin`, seller at `/#seller`, courier at `/#courier`.

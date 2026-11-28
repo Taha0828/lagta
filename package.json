@@ -1,1 +1,1 @@
-{"dependencies":{"pg":"^8.13.1"},"description":"لگطة — Iraqi deals marketplace (deployable standalone version)","engines":{"node":">=18"},"main":"server.js","name":"lagta","scripts":{"start":"node server.js"},"type":"commonjs","version":"1.0.0"}
+{"dependencies":{"pg":"^8.13.1","serverless-http":"^4.0.0"},"description":"لگطة — Iraqi deals marketplace (deployable standalone version)","engines":{"node":">=18"},"main":"server.js","name":"lagta","scripts":{"start":"node server.js"},"type":"commonjs","version":"1.0.0"}

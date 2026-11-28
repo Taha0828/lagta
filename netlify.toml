@@ -1,0 +1,12 @@
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+
+# All API traffic goes to the serverless function (netlify/functions/api.js),
+# which wraps the shared app handler from app.js. Everything else is served
+# statically from public/.
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+  force = true

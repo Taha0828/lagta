@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لگطة — كل شي جوّه سعر السوق</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -19,6 +22,20 @@
 </nav>
 <main id="app"></main>
 <div id="cartDrawer" class="hidden"></div>
+<nav id="bottomNav">
+  <a href="#" class="bn-item"><span class="bn-ico">🏠</span>المتجر</a>
+  <a href="#" class="bn-item" onclick="toggleCart(true);return false"><span class="bn-ico">🛒</span>السلة<span id="cartCountM" class="bn-badge hidden">0</span></a>
+  <a href="#" class="bn-item" onclick="location.hash='';setTimeout(()=>{const el=document.getElementById('myOrders');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},400);return false"><span class="bn-ico">📦</span>طلباتي</a>
+  <a href="#auth" class="bn-item"><span class="bn-ico">👤</span>حسابي</a>
+</nav>
 <script src="app.js"></script>
+<script>
+/* مرآة عدّاد السلة لشريط التنقل السفلي — عرض فقط */
+new MutationObserver(() => {
+  const n = document.getElementById('cartCount').textContent;
+  const b = document.getElementById('cartCountM');
+  b.textContent = n; b.classList.toggle('hidden', n === '0');
+}).observe(document.getElementById('cartCount'), { childList: true, characterData: true, subtree: true });
+</script>
 </body>
 </html>

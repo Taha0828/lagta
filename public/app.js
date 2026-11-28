@@ -7,6 +7,18 @@ let settings = {};
 let cart = JSON.parse(localStorage.getItem('lg_cart') || '[]'); // [{listingId, qty, title, price, sellerName}]
 let filter = { category: '', sort: '' };
 const GOVS = ['بغداد','البصرة','أربيل','الموصل','النجف','كربلاء','ذي قار','الأنبار','ديالى','كركوك','صلاح الدين','بابل','واسط','ميسان','المثنى','القادسية','حلبجة','دهوك','السليمانية'];
+/* صور الأصناف (عرض فقط) */
+const U = id => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=800&q=60`;
+const CAT_IMG = {
+  'أكل فائض آخر اليوم': U('photo-1509440159596-0249088772ff'),
+  'موبايلات مستعملة': U('photo-1511707171634-5f897ff02aa9'),
+  'إلكترونيات': U('photo-1550009158-9ebf69173e03'),
+  'ملابس وأوتلت': U('photo-1445205170230-053b83016050'),
+  'بيت وأثاث': U('photo-1586023492125-27b2c045efd7'),
+  'عناية وجمال': U('photo-1596462502278-27bfdc403348'),
+  'عروض سوبرماركت': U('photo-1542838132-92c53300491e'),
+};
+const skels = n => Array.from({ length: n }, () => '<div class="skel"><div class="sk-img shimmer"></div><div class="sk-line shimmer"></div><div class="sk-line short shimmer"></div></div>').join('');
 
 async function api(path, opts = {}) {
   const r = await fetch(path, { ...opts, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(opts.headers || {}) } });
@@ -36,16 +48,27 @@ async function viewStore() {
   const cats = await api('/api/categories');
   const govOpts = GOVS.map(g => `<option>${g}</option>`).join('');
   $('#app').innerHTML = `
+    <section class="hero">
+      <h1>لگطة</h1>
+      <p>كل شي جوّه سعر السوق — صفقات حقيقية من بائعين عراقيين، قبل ما تخلص.</p>
+      <button class="hero-search" onclick="window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>document.getElementById('search').focus(),300)">🔍 ابحث عن لگطتك</button>
+      <div class="promos">
+        <div class="promo"><span class="p-ico">⚡</span><b>عروض البرق</b><span>خصومات إضافية تنتهي الليلة — أول ما تخلص الكمية تروح عليك.</span></div>
+        <div class="promo"><span class="p-ico">🏷️</span><b>جوّه سعر السوق</b><span>كل لگطة سعرها أقل من السوق، والمفحوص منها مضمون الجودة.</span></div>
+        <div class="promo"><span class="p-ico">🛵</span><b>استلام أو توصيل</b><span>استلم بنفسك مجاناً، أو توصيل سريع لباب البيت برسوم مرة واحدة.</span></div>
+      </div>
+    </section>
+    <div class="tiles">${cats.map(c => `<div class="tile ${filter.category === c ? 'on' : ''}" data-cat="${esc(c)}"><img src="${CAT_IMG[c] || ''}" alt="${esc(c)}" loading="lazy" onerror="this.remove()"><span class="t-label">${esc(c)}</span></div>`).join('')}</div>
     <div class="chips">${['', ...cats].map(c => `<span class="chip ${filter.category === c ? 'on' : ''}" data-cat="${esc(c)}">${c || 'الكل'}</span>`).join('')}</div>
-    <div class="chips">
+    <div class="chips filters">
       <select id="fGov"><option value="">كل المحافظات</option>${govOpts}</select>
       <input id="fMax" type="number" placeholder="أعلى سعر" style="max-width:140px">
-      <label><input type="checkbox" id="fInsp" style="display:inline;width:auto"> مفحوص فقط</label>
-      <label><input type="checkbox" id="fVer" style="display:inline;width:auto"> بائع موثّق فقط</label>
+      <label><input type="checkbox" id="fInsp"> مفحوص فقط</label>
+      <label><input type="checkbox" id="fVer"> بائع موثّق فقط</label>
       <select id="fSort"><option value="">الترتيب</option><option value="priceAsc">السعر: الأقل</option><option value="priceDesc">السعر: الأعلى</option><option value="rating">التقييم</option><option value="best">الأكثر مبيعاً</option></select>
     </div>
     <div id="favBar"></div>
-    <div class="grid" id="grid"><p class="muted">جارٍ التحميل…</p></div>
+    <div class="grid" id="grid">${skels(6)}</div>
     <div class="panel"><h3>طلباتي</h3><div id="myOrders">${me ? 'جارٍ التحميل…' : 'سجّل الدخول لعرض طلباتك'}</div></div>`;
   document.querySelectorAll('[data-cat]').forEach(el => el.onclick = () => { filter.category = el.dataset.cat; viewStore(); });
   const reload = () => loadListings();
@@ -65,17 +88,26 @@ async function loadListings() {
   if ($('#fVer')?.checked) q.set('verified', '1');
   const s = $('#search').value; if (s) q.set('search', s);
   const list = await api('/api/listings?' + q);
-  $('#grid').innerHTML = list.length ? list.map(l => `
+  $('#grid').innerHTML = list.length ? list.map(l => { const tot = (l.qty || 0) + (l.sold || 0); const pct = tot ? Math.round((l.sold || 0) / tot * 100) : 0; const cd = countdown(l.expiresAt); return `
     <div class="card">
-      ${l.image ? `<img src="${esc(l.image)}" alt="">` : '<img alt="">'}
-      <div class="pad">
-        <b>${esc(l.title)}</b> ${l.inspected ? '<span class="badge">مفحوص ✓</span>' : ''} ${l.sellerVerified ? '<span class="badge">بائع موثّق</span>' : ''}
-        <div class="price"><s>${fmt(l.marketPrice)}</s> <b>${fmt(l.price)}</b> <span class="badge">-${l.discount}%</span></div>
-        <div class="muted">${esc(l.sellerName)} · ${esc(l.sellerArea)} · باقي ${l.qty} · انباع +${l.sold || 0} ${countdown(l.expiresAt)}</div>
-        <button onclick="addCart(${l.id})">أضف للسلة</button>
-        ${me ? `<button class="ghost" onclick="fav(${l.id})">♥</button>` : ''}
+      <div class="card-img">
+        ${l.image ? `<img src="${esc(l.image)}" alt="${esc(l.title)}" loading="lazy" onerror="this.remove()">` : ''}
+        <span class="disc">-${l.discount}%</span>
       </div>
-    </div>`).join('') : '<p class="muted">لا توجد لگطات مطابقة حالياً — البائعون الحقيقيون ينشرون من لوحة البائع.</p>';
+      <div class="pad">
+        <b>${esc(l.title)}</b>
+        <div>${l.inspected ? '<span class="badge insp">مفحوص ✓</span>' : ''} ${l.sellerVerified ? '<span class="badge">بائع موثّق</span>' : ''}</div>
+        <div class="price"><s>${fmt(l.marketPrice)}</s> <b>${fmt(l.price)}</b></div>
+        <div class="seller-row">${l.sellerVerified ? '<span class="star">★</span>' : ''}<span>${esc(l.sellerName)} · ${esc(l.sellerArea)}</span></div>
+        <div class="stock"><i style="width:${pct}%"></i></div>
+        <div class="stock-txt">انباع +${l.sold || 0} · باقي ${l.qty} فقط</div>
+        ${cd ? `<span class="time-chip">${cd}</span>` : ''}
+        <div class="card-actions">
+          <button onclick="addCart(${l.id})">أضف للسلة 🛒</button>
+          ${me ? `<button class="ghost fav-btn" onclick="fav(${l.id})">♥</button>` : ''}
+        </div>
+      </div>
+    </div>`; }).join('') : '<div class="empty"><span class="e-ico">🧺</span><b>لا توجد لگطات مطابقة حالياً</b><p>البائعون الحقيقيون ينشرون من لوحة البائع — ارجع بعد شوية وتلكى صفقات جديدة.</p></div>';
 }
 window.addCart = id => api('/api/listings').then(list => { const l = list.find(x => x.id === id); if (!l) return; const ex = cart.find(i => i.listingId === id); if (ex) ex.qty++; else cart.push({ listingId: id, qty: 1, title: l.title, price: l.price, sellerName: l.sellerName }); saveCart(); renderCart(); });
 window.fav = id => api('/api/favorites/' + id, { method: 'POST' }).then(() => alert('تم تحديث المفضلة'));

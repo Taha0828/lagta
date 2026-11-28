@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: lagta
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: OWNER_PHONE
+        generateValue: false
+      - key: OWNER_PASSWORD
+        generateValue: false
